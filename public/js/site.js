@@ -5,7 +5,7 @@
    The donate button adds ?amount=50 (and &frequency=monthly for monthly gifts),
    which Givebutter uses to pre-fill the checkout.
    Leave empty ("") and the button scrolls to the contact form instead. */
-const GIVEBUTTER_URL = "";
+const GIVEBUTTER_URL = "https://givebutter.com/1S4d3R";
 
 (function () {
   // Footer year

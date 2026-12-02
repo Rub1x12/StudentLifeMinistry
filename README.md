@@ -1,10 +1,10 @@
 # Student Life Ministry website
 
-Static site for studentlifeministry.org, built to replace the Wix site and run on **Cloudflare Pages**.
+Static site for studentlifeministry.org, built to replace the Wix site and run on **Cloudflare Workers** (static assets).
 Plain HTML/CSS/JS, no build step.
 
 ```
-public/              ← the website (Cloudflare "build output directory")
+public/              ← the website (served as static assets)
   index.html         Home (About, Programs, Contact sections)
   giving.html        Give page with donate box
   thank-you.html     Shown after a donation
@@ -14,34 +14,29 @@ public/              ← the website (Cloudflare "build output directory")
   img/               Optimized photos and logos
   _redirects         Old Wix URLs → new pages (301)
   _headers           Security + cache headers
-functions/api/contact.js   Contact form → email (Cloudflare Pages Function + Resend)
+src/index.js         Worker entry: serves public/, routes POST /api/contact
+src/contact.js       Contact form → email via Resend
+wrangler.jsonc       Cloudflare config (Worker name, assets folder, contact form settings)
 ```
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare (Workers, connected to GitHub)
+1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → pick `Rub1x12/StudentLifeMinistry`.
+2. Project name: `studentlifeministry`. Build command: leave empty. Deploy command: `npx wrangler deploy`. Root directory: `/`.
+3. Deploy. Every push to `main` redeploys automatically. The site appears at `studentlifeministry.<your-subdomain>.workers.dev`.
 
-**Option A: drag and drop (quickest, no contact form email)**
-Cloudflare dashboard → Workers & Pages → Create → Pages → Upload assets → upload the `public` folder.
-Note: drag-and-drop does not include `functions/`, so the contact form won't send. Use B or C for that.
-
-**Option B: from GitHub (recommended)**
-1. Put this folder in a GitHub repo.
-2. Cloudflare → Workers & Pages → Create → Pages → Connect to Git → pick the repo.
-3. Framework preset: None. Build command: (leave empty). Build output directory: `public`.
-4. Deploy. Every push to the main branch redeploys.
-
-**Option C: command line**
-`npx wrangler pages deploy public --project-name studentlifeministry` (run from this folder so `functions/` is included).
+Command line alternative: `npm install` then `npx wrangler deploy`. Local preview: `npx wrangler dev`.
 
 ## Contact form setup (Resend)
-1. Make a free account at resend.com and verify the domain studentlifeministry.org (adds DNS records; easy once DNS is on Cloudflare).
-2. In the Pages project → Settings → Variables and Secrets, add:
-   - `RESEND_API_KEY` (encrypted) – your Resend API key
-   - `CONTACT_TO` – `info@studentlifeministry.org` (comma-separate for more)
-   - `CONTACT_FROM` – `Student Life Ministry <website@studentlifeministry.org>`
-3. Redeploy. Messages arrive by email with Reply-To set to the sender.
+1. In resend.com, add and verify the domain `studentlifeministry.org` (adds DNS records; easy once DNS is on Cloudflare).
+2. Create a Resend API key (Sending access).
+3. Cloudflare → Workers & Pages → studentlifeministry → Settings → Variables and Secrets → Add → type **Secret**,
+   name `RESEND_API_KEY`, value = the key. Secrets survive redeploys.
+4. `CONTACT_TO` and `CONTACT_FROM` are set in `wrangler.jsonc` under `"vars"` (edit there, not in the dashboard,
+   because each deploy resets plain variables to what the file says).
+Messages arrive by email with Reply-To set to the sender.
 
 ## Donations (Givebutter)
-Paste the Givebutter campaign link into `GIVEBUTTER_URL` at the top of `public/js/site.js`.
+The Givebutter campaign link (https://givebutter.com/1S4d3R) is set in `GIVEBUTTER_URL` at the top of `public/js/site.js`.
 The donate box sends people to that link with `?amount=…` (and `&frequency=monthly` for monthly gifts),
 which Givebutter uses to pre-fill checkout. Until it's set, the button scrolls to the contact form.
 If your Givebutter campaign lets you set a post-donation redirect, use `https://www.studentlifeministry.org/thank-you`.
@@ -49,7 +44,7 @@ If your Givebutter campaign lets you set a post-donation redirect, use `https://
 ## Moving the domain off Wix
 1. Add the site to Cloudflare (Add a domain) and switch nameservers at your registrar
    (if the domain was bought through Wix, transfer it out or point nameservers from Wix's domain settings).
-2. In the Pages project → Custom domains, add `studentlifeministry.org` and `www.studentlifeministry.org`.
+2. In the Worker → Settings → Domains & Routes → Add → Custom domain, add `studentlifeministry.org` and `www.studentlifeministry.org`.
 3. **Email:** before switching nameservers, copy any existing MX/TXT records (e.g. Google Workspace) into Cloudflare DNS so info@ keeps working.
 4. Keep the Wix site live until the new one is confirmed working, then downgrade the Wix plan.
 

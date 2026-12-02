@@ -1,9 +1,10 @@
 /**
- * Cloudflare Pages Function: POST /api/contact
+ * POST /api/contact
  * Emails contact-form submissions using Resend (https://resend.com).
  *
- * Set these in Cloudflare Pages → Settings → Variables and Secrets:
+ * Settings (Cloudflare → Workers & Pages → studentlifeministry → Settings → Variables and Secrets):
  *   RESEND_API_KEY  (secret)  your Resend API key
+ * Set in wrangler.jsonc "vars":
  *   CONTACT_TO      e.g. "info@studentlifeministry.org"
  *   CONTACT_FROM    e.g. "Student Life Ministry <website@studentlifeministry.org>"
  *                   (the domain must be verified in Resend)
@@ -29,7 +30,7 @@ function respond(request, status, body) {
   return Response.redirect(new URL(back, request.url).toString(), 303);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function handleContact(request, env) {
   let form;
   try {
     form = await request.formData();
