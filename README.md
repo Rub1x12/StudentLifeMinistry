@@ -24,10 +24,15 @@ wrangler.jsonc       Cloudflare config (Worker name, assets folder, contact form
 2. Project name: `studentlifeministry`. Build command: leave empty. Deploy command: `npx wrangler deploy`. Root directory: `/`.
 3. Deploy. Every push to `main` redeploys automatically. The site appears at `studentlifeministry.<your-subdomain>.workers.dev`.
 
+**If the project was created as a Pages project instead** (its settings mention "Pages Functions"):
+Build command empty, build output directory `public`, root directory `/`. The contact form then runs from
+`functions/api/contact.js` (same code). After adding or changing a secret on Pages, go to Deployments → Retry deployment,
+because Pages only picks up secrets on the next deploy.
+
 Command line alternative: `npm install` then `npx wrangler deploy`. Local preview: `npx wrangler dev`.
 
 ## Contact form setup (Resend)
-1. The sending domain `mail.studentlifeministry.com` is verified in Resend (emails come from website@ that domain; replies go to the sender).
+1. The domain `studentlifeministry.org` is verified in Resend. Emails come from website@studentlifeministry.org to bob@; Reply goes to the sender.
 2. Create a Resend API key (Sending access).
 3. Cloudflare → Workers & Pages → studentlifeministry → Settings → Variables and Secrets → Add → type **Secret**,
    name `RESEND_API_KEY`, value = the key. Secrets survive redeploys.

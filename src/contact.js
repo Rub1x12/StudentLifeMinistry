@@ -6,9 +6,13 @@
  *   RESEND_API_KEY  (secret)  your Resend API key
  * Set in wrangler.jsonc "vars":
  *   CONTACT_TO      e.g. "bob@studentlifeministry.org"
- *   CONTACT_FROM    e.g. "Student Life Ministry <website@mail.studentlifeministry.com>"
+ *   CONTACT_FROM    e.g. "Student Life Ministry <website@studentlifeministry.org>"
  *                   (the domain must be verified in Resend)
  */
+
+// Used when CONTACT_TO / CONTACT_FROM aren't set (e.g. on a Pages project, which ignores wrangler.jsonc).
+const DEFAULT_TO = "bob@studentlifeministry.org";
+const DEFAULT_FROM = "Student Life Ministry <website@studentlifeministry.org>";
 
 const MAX = { first_name: 100, last_name: 100, email: 200, school: 200, interest: 100, message: 5000, source: 20 };
 
@@ -48,9 +52,11 @@ export async function handleContact(request, env) {
     return respond(request, 400, { ok: false, error: "Please include your name and a valid email." });
   }
 
-  if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
-    console.error("Contact form is not configured: missing RESEND_API_KEY, CONTACT_TO or CONTACT_FROM");
-    return respond(request, 500, { ok: false, error: "Form not configured." });
+  const to = env.CONTACT_TO || DEFAULT_TO;
+  const from = env.CONTACT_FROM || DEFAULT_FROM;
+  if (!env.RESEND_API_KEY) {
+    console.error("Contact form is not configured: missing RESEND_API_KEY secret");
+    return respond(request, 500, { ok: false, error: "Form not configured.", detail: "missing_RESEND_API_KEY" });
   }
 
   const name = `${data.first_name} ${data.last_name}`.trim();
@@ -70,22 +76,30 @@ export async function handleContact(request, env) {
 
   const subject = data.interest ? `Website: ${data.interest} (${name})` : `Website message from ${name}`;
 
-  const res = await fetch("https://api.resend.com/emails", {
+  let res;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: env.CONTACT_FROM,
-      to: env.CONTACT_TO.split(",").map((s) => s.trim()),
+      from,
+      to: to.split(",").map((s) => s.trim()),
       reply_to: data.email,
       subject,
       html,
       text,
     }),
   });
+  } catch (err) {
+    console.error("Could not reach Resend", err);
+    return respond(request, 502, { ok: false, error: "Could not send.", detail: "resend_unreachable" });
+  }
 
   if (!res.ok) {
-    console.error("Resend error", res.status, await res.text());
-    return respond(request, 502, { ok: false, error: "Could not send." });
+    const body = await res.text();
+    console.error("Resend error", res.status, body);
+    // detail shows up in the browser's Network tab, which helps debugging without exposing anything sensitive.
+    return respond(request, 502, { ok: false, error: "Could not send.", detail: `resend_${res.status}` });
   }
   return respond(request, 200, { ok: true });
 }
