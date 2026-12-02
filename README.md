@@ -27,7 +27,7 @@ wrangler.jsonc       Cloudflare config (Worker name, assets folder, contact form
 Command line alternative: `npm install` then `npx wrangler deploy`. Local preview: `npx wrangler dev`.
 
 ## Contact form setup (Resend)
-1. In resend.com, add and verify the domain `studentlifeministry.org` (adds DNS records; easy once DNS is on Cloudflare).
+1. The sending domain `mail.studentlifeministry.com` is verified in Resend (emails come from website@ that domain; replies go to the sender).
 2. Create a Resend API key (Sending access).
 3. Cloudflare → Workers & Pages → studentlifeministry → Settings → Variables and Secrets → Add → type **Secret**,
    name `RESEND_API_KEY`, value = the key. Secrets survive redeploys.

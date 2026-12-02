@@ -6,7 +6,7 @@
  *   RESEND_API_KEY  (secret)  your Resend API key
  * Set in wrangler.jsonc "vars":
  *   CONTACT_TO      e.g. "bob@studentlifeministry.org"
- *   CONTACT_FROM    e.g. "Student Life Ministry <bob@studentlifeministry.org>"
+ *   CONTACT_FROM    e.g. "Student Life Ministry <website@mail.studentlifeministry.com>"
  *                   (the domain must be verified in Resend)
  */
 
