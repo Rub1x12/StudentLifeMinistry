@@ -1,0 +1,11 @@
+# Old Wix URLs -> new pages
+/blank                       /privacy        301
+/blank-1                     /accessibility  301
+/blank-2                     /terms          301
+/blank-3                     /terms          301
+/copy-of-giving              /giving         301
+/donation-thank-you-page     /thank-you      301
+/event-list                  /               301
+/event-details/*             /               301
+/events                      /               301
+/profile/*                   /               301

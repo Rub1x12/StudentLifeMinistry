@@ -1,0 +1,90 @@
+/**
+ * Cloudflare Pages Function: POST /api/contact
+ * Emails contact-form submissions using Resend (https://resend.com).
+ *
+ * Set these in Cloudflare Pages → Settings → Variables and Secrets:
+ *   RESEND_API_KEY  (secret)  your Resend API key
+ *   CONTACT_TO      e.g. "info@studentlifeministry.org"
+ *   CONTACT_FROM    e.g. "Student Life Ministry <website@studentlifeministry.org>"
+ *                   (the domain must be verified in Resend)
+ */
+
+const MAX = { first_name: 100, last_name: 100, email: 200, school: 200, interest: 100, message: 5000, source: 20 };
+
+function clean(value, max) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function respond(request, status, body) {
+  const wantsJson = (request.headers.get("Accept") || "").includes("application/json");
+  if (wantsJson) {
+    return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  }
+  // No-JS fallback: send people back to the page with a simple flag.
+  const back = body.ok ? "/?sent=1#contact" : "/?sent=0#contact";
+  return Response.redirect(new URL(back, request.url).toString(), 303);
+}
+
+export async function onRequestPost({ request, env }) {
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return respond(request, 400, { ok: false, error: "Invalid form." });
+  }
+
+  // Honeypot: bots fill hidden fields. Pretend success.
+  if (clean(form.get("company_website"), 200)) return respond(request, 200, { ok: true });
+
+  const data = {};
+  for (const [key, max] of Object.entries(MAX)) data[key] = clean(form.get(key), max);
+
+  if (!data.first_name || !data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    return respond(request, 400, { ok: false, error: "Please include your name and a valid email." });
+  }
+
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
+    console.error("Contact form is not configured: missing RESEND_API_KEY, CONTACT_TO or CONTACT_FROM");
+    return respond(request, 500, { ok: false, error: "Form not configured." });
+  }
+
+  const name = `${data.first_name} ${data.last_name}`.trim();
+  const rows = [
+    ["Name", name],
+    ["Email", data.email],
+    ["School", data.school],
+    ["Interested in", data.interest],
+    ["Page", data.source],
+  ].filter(([, v]) => v);
+
+  const html =
+    `<h2>New message from studentlifeministry.org</h2><table cellpadding="6">` +
+    rows.map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${escapeHtml(v)}</td></tr>`).join("") +
+    `</table><p style="white-space:pre-wrap">${escapeHtml(data.message || "(no message)")}</p>`;
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${data.message || "(no message)"}`;
+
+  const subject = data.interest ? `Website: ${data.interest} (${name})` : `Website message from ${name}`;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.CONTACT_FROM,
+      to: env.CONTACT_TO.split(",").map((s) => s.trim()),
+      reply_to: data.email,
+      subject,
+      html,
+      text,
+    }),
+  });
+
+  if (!res.ok) {
+    console.error("Resend error", res.status, await res.text());
+    return respond(request, 502, { ok: false, error: "Could not send." });
+  }
+  return respond(request, 200, { ok: true });
+}
