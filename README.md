@@ -45,7 +45,7 @@ If your Givebutter campaign lets you set a post-donation redirect, use `https://
 1. Add the site to Cloudflare (Add a domain) and switch nameservers at your registrar
    (if the domain was bought through Wix, transfer it out or point nameservers from Wix's domain settings).
 2. In the Worker → Settings → Domains & Routes → Add → Custom domain, add `studentlifeministry.org` and `www.studentlifeministry.org`.
-3. **Email:** before switching nameservers, copy any existing MX/TXT records (e.g. Google Workspace) into Cloudflare DNS so info@ keeps working.
+3. **Email:** before switching nameservers, copy any existing MX/TXT records (e.g. Google Workspace) into Cloudflare DNS so bob@ keeps working.
 4. Keep the Wix site live until the new one is confirmed working, then downgrade the Wix plan.
 
 ## Content changes from the Wix version

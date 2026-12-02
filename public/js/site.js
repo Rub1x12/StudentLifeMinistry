@@ -51,7 +51,7 @@ const GIVEBUTTER_URL = "https://givebutter.com/1S4d3R";
       } catch (err) {
         status.classList.add("err");
         status.textContent =
-          "Sorry, your message didn't go through. Please email info@studentlifeministry.org instead.";
+          "Sorry, your message didn't go through. Please email bob@studentlifeministry.org instead.";
       } finally {
         button.disabled = false;
       }

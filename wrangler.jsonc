@@ -17,7 +17,7 @@
 
   // Non-secret settings for the contact form. RESEND_API_KEY is a secret set in the dashboard.
   "vars": {
-    "CONTACT_TO": "info@studentlifeministry.org",
-    "CONTACT_FROM": "Student Life Ministry <website@studentlifeministry.org>"
+    "CONTACT_TO": "bob@studentlifeministry.org",
+    "CONTACT_FROM": "Student Life Ministry <bob@studentlifeministry.org>"
   }
 }
