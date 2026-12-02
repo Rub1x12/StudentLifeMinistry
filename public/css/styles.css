@@ -96,7 +96,7 @@ p { margin: 0 0 1em; }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { text-decoration: none; font-weight: 600; font-size: 0.95rem; color: var(--ink); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--green); }
-.nav .btn { padding: 11px 22px; font-size: 0.85rem; color: var(--white); }
+.nav .btn, .nav .btn:hover, .nav .btn[aria-current="page"] { padding: 11px 22px; font-size: 0.85rem; color: var(--white); }
 .nav-toggle {
   display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--green);
 }
@@ -228,7 +228,7 @@ p { margin: 0 0 1em; }
   border: 1.5px solid #cfd8d3; background: var(--white); color: var(--green);
 }
 .amounts button[aria-pressed="true"] { border-color: var(--green); background: var(--sage-light); }
-.custom-amount { position: relative; margin-bottom: 18px; }
+.custom-amount { position: relative; display: block; margin-bottom: 18px; }
 .custom-amount span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--muted); }
 .custom-amount input { width: 100%; font: inherit; font-size: 1.05rem; padding: 13px 14px 13px 30px; border: 1.5px solid #cfd8d3; border-radius: 10px; }
 .donate-box .btn { width: 100%; }
